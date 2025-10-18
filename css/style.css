@@ -1,0 +1,49 @@
+:root {
+  --brand: #ff7a18;
+  --muted: #6c757d;
+  --card-bg: #ffffff;
+  --glass: rgba(255, 255, 255, 0.6);
+}
+
+body {
+  background: linear-gradient(180deg, #fff 0%, #fffaf0 100%);
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+  color: #222;
+}
+
+.navbar-brand {
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.card-compact {
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(20, 20, 20, 0.06);
+}
+
+.small-muted {
+  font-size: 0.85rem;
+  color: var(--muted)
+}
+
+.kpi-value {
+  font-size: 1.45rem;
+  font-weight: 700
+}
+
+.table-wrap {
+  max-height: 360px;
+  overflow: auto
+}
+
+.badge-plan {
+  background: linear-gradient(90deg, var(--brand), #ffb86b);
+  color: #fff
+}
+
+/* reponsivo  */
+@media (max-width:768px) {
+  .hide-mobile {
+    display: none
+  }
+}

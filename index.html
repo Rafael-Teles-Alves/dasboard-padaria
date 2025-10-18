@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard - Padaria</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- graficos.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js"></script>
+  <!-- css / style.css  -->
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Favicon padaria -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='%23d6a44d'/><path d='M8 12c1.333-2 4-2 5 0s3.667 2 5 0' stroke='%23fff' stroke-width='2' fill='none'/></svg>">
+
+
+</head>
+
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom">
+    <div class="container-fluid">chart Left column: KPIs + Charts
+      <a class="navbar-brand" href="#"><i class="bi bi-bag-fill text-warning"></i> Padaria<span
+          class="text-muted">Pro</span></a>
+      <div class="d-flex gap-2 align-items-center">
+        <button class="btn btn-outline-secondary btn-sm" id="btnAddSale" data-bs-toggle="modal"
+          data-bs-target="#modalAddSale"><i class="bi bi-cart-plus"></i> Nova Venda</button>
+        <button class="btn btn-outline-secondary btn-sm" id="btnAddProd" data-bs-toggle="modal"
+          data-bs-target="#modalAddProd"><i class="bi bi-box-seam"></i> Novo Produto</button>
+        <div class="vr ms-2 me-2"></div>
+        <div class="small-muted">Usuário: <strong>Rafael</strong></div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid mt-4">
+    <div class="row g-3">
+      <!-- Coluna da esquerda: KPIs + Gráficos -->
+      <div class="col-xl-8">
+        <div class="row g-3">
+          <!-- KPIs -->
+          <div class="col-md-3 col-6">
+            <div class="card card-compact p-3">
+              <div class="small-muted">Vendas Hoje</div>
+              <div class="kpi-value" id="kpiSalesToday">R$ 0,00</div>
+              <div class="small-muted">Ordens: <span id="kpiOrders">0</span></div>
+            </div>
+          </div>
+          <div class="col-md-3 col-6">
+            <div class="card card-compact p-3">
+              <div class="small-muted">Receita Mês</div>
+              <div class="kpi-value" id="kpiRevenue">R$ 0,00</div>
+              <div class="small-muted">Média por dia: <span id="kpiAvgDay">R$ 0,00</span></div>
+            </div>
+          </div>
+          <div class="col-md-3 col-6">
+            <div class="card card-compact p-3">
+              <div class="small-muted">Produtos em Estoque</div>
+              <div class="kpi-value" id="kpiStockCount">0</div>
+              <div class="small-muted">Baixo estoque: <span id="kpiLowStock">0</span></div>
+            </div>
+          </div>
+          <div class="col-md-3 col-6">
+            <div class="card card-compact p-3">
+              <div class="small-muted">Lucro Estimado</div>
+              <div class="kpi-value text-success" id="kpiProfit">R$ 0,00</div>
+              <div class="small-muted">Margem: <span id="kpiMargin">0%</span></div>
+            </div>
+          </div>
+
+          <!-- gráfico de vendas -->
+          <div class="col-12">
+            <div class="card card-compact p-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div>
+                  <h6 class="mb-0">Vendas - Últimos 14 dias</h6>
+                  <small class="small-muted">Receita por dia</small>
+                </div>
+                <div class="d-flex gap-2">
+                  <select id="rangeSelect" class="form-select form-select-sm">
+                    <option value="14">14 dias</option>
+                    <option value="30">30 dias</option>
+                    <option value="90">90 dias</option>
+                  </select>
+                </div>
+              </div>
+              <canvas id="chartSales" height="90"></canvas>
+            </div>
+          </div>
+
+          <!-- principais produtos e atividade da equipe -->
+          <div class="col-md-6">
+            <div class="card card-compact p-3">
+              <h6>Produtos mais vendidos</h6>
+              <div id="topProducts" class="mt-2"></div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card card-compact p-3">
+              <h6>Atividade - Produção / Funcionários</h6>
+              <div class="small-muted">Rastreie ordens de produção e responsáveis</div>
+              <div class="mt-2" id="staffList"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Coluna da direita: Controles + Tabelas -->
+      <div class="col-xl-4">
+        <div class="card card-compact p-3 mb-3">
+          <h6 class="mb-2">Filtros Rápidos</h6>
+          <div class="d-grid gap-2">
+            <input type="date" id="filterDate" class="form-control form-control-sm">
+            <div class="input-group input-group-sm">
+              <input id="searchInput" type="text" class="form-control" placeholder="Buscar produto / cliente">
+              <button class="btn btn-outline-secondary" id="btnSearch"><i class="bi bi-search"></i></button>
+            </div>
+            <button class="btn btn-sm btn-outline-primary" id="btnExport">Exportar vendas (CSV)</button>
+          </div>
+        </div>
+
+        <div class="card card-compact p-3 mb-3">
+          <h6>Resumo Financeiro</h6>
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="small-muted">Saldo Caixa</div>
+              <div class="kpi-value" id="cashBalance">R$ 0,00</div>
+            </div>
+            <div>
+              <div class="small-muted">Despesas mês</div>
+              <div class="kpi-value text-danger" id="expenses">R$ 0,00</div>
+            </div>
+          </div>
+          <div class="mt-2 small-muted">Últimas transações</div>
+          <div class="table-wrap mt-2">
+            <table class="table table-sm">
+              <tbody id="recentTx"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card card-compact p-3">
+          <h6>Estoque Rápido</h6>
+          <div class="table-wrap mt-2">
+            <table class="table table-sm">
+              <thead class="small-muted">
+                <tr>
+                  <th>Produto</th>
+                  <th>Qtde</th>
+                </tr>
+              </thead>
+              <tbody id="stockTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Ordem de Tabela -->
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="card card-compact p-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="mb-0">Ordens / Vendas</h6>
+            <div class="small-muted">Total de vendas: <strong id="totalSalesCount">0</strong></div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Data</th>
+                  <th>Cliente</th>
+                  <th>Itens</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="ordersTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Venda de adição modal -->
+  <div class="modal fade" id="modalAddSale" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Registrar Venda</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-2">
+            <div class="col-md-6">
+              <label>Cliente</label>
+              <input id="saleClient" class="form-control" placeholder="Nome do cliente (opcional)">
+            </div>
+            <div class="col-md-6">
+              <label>Data</label>
+              <input id="saleDate" type="datetime-local" class="form-control" value="">
+            </div>
+          </div>
+          <hr>
+          <h6>Itens</h6>
+          <div id="saleItems"></div>
+          <div class="mt-2 d-flex gap-2">
+            <select id="productSelect" class="form-select">
+            </select>
+            <input id="productQty" type="number" min="1" value="1" class="form-control" style="max-width:100px">
+            <button class="btn btn-primary" id="btnAddItem">Adicionar</button>
+          </div>
+          <div class="mt-3 d-flex justify-content-between align-items-center">
+            <div class="small-muted">Total</div>
+            <div class="kpi-value" id="saleTotal">R$ 0,00</div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button class="btn btn-success" id="btnSaveSale">Salvar Venda</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Adicionar Produto -->
+  <div class="modal fade" id="modalAddProd" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Novo Produto / Editar</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-2">
+            <label>Nome</label>
+            <input id="prodName" class="form-control">
+          </div>
+          <div class="row g-2">
+            <div class="col-md-6">
+              <label>Preço venda (R$)</label>
+              <input id="prodPrice" type="number" step="0.01" class="form-control">
+            </div>
+            <div class="col-md-6">
+              <label>Custo (R$)</label>
+              <input id="prodCost" type="number" step="0.01" class="form-control">
+            </div>
+          </div>
+          <div class="mb-2 mt-2">
+            <label>Quantidade</label>
+            <input id="prodQty" type="number" class="form-control">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button class="btn btn-primary" id="btnSaveProd">Salvar Produto</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script src="js/script.js"></script>
+</body>
+
+</html>
